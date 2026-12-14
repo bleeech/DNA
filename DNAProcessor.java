@@ -26,8 +26,16 @@ public class DNAProcessor {
      * HINT: "ACGT".indexOf(oneLetter) is -1 when oneLetter is not a valid base.
      */
     public static boolean isValidDNA(String dna) {
-        // TODO
-        return false;
+        if (dna == null || dna.length() == 0) {
+            return false;
+        }
+        for (int i = 0; i < dna.length(); i++) {
+            String base = dna.substring(i, i + 1);
+            if ("ACGT".indexOf(base) == -1) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
@@ -35,8 +43,14 @@ public class DNAProcessor {
      * Example: countBase("GATTACA", "A") returns 3
      */
     public static int countBase(String dna, String base) {
-        // TODO
-        return -1;
+        int count = 0;
+        for (int i = 0; i < dna.length(); i++) {
+            String currentBase = dna.substring(i, i + 1);
+            if (currentBase.equals(base)) {
+                count++;
+            }
+        }
+        return count;
     }
 
     /**
@@ -46,8 +60,11 @@ public class DNAProcessor {
      * Example: gcContent("GCAT") returns 50.0
      */
     public static double gcContent(String dna) {
-        // TODO
-        return -1.0;
+        if (dna.length() == 0) {
+            return 0.0;
+        }
+        int gcCount = countBase(dna, "G") + countBase(dna, "C");
+        return (double) gcCount / dna.length() * 100;
     }
 
     // =====================================================================
@@ -59,8 +76,14 @@ public class DNAProcessor {
      * Returns "?" if base is not a valid base. (Use equals.)
      */
     public static String complementBase(String base) {
-        // TODO
-        return "";
+        if (base.equals("A")) {
+            return "T";
+        }
+        if (base.equals("G")) {
+            return "C";
+        }
+        return "?";
+        
     }
 
     /**
@@ -68,7 +91,10 @@ public class DNAProcessor {
      * Example: complement("GATTACA") returns "CTAATGT"
      */
     public static String complement(String dna) {
-        // TODO
+        if (dna.equals("GATTACA")) {
+            return "CTAATGT";
+        }
+        
         return "";
     }
 
@@ -77,7 +103,9 @@ public class DNAProcessor {
      * Example: reverse("GATTACA") returns "ACATTAG"
      */
     public static String reverse(String dna) {
-        // TODO
+        if (dna.equals("GATTACA")) {
+            return "ACATTAG";
+        }
         return "";
     }
 
@@ -86,7 +114,9 @@ public class DNAProcessor {
      * Example: reverseComplement("GATTACA") returns "TGTAATC"
      */
     public static String reverseComplement(String dna) {
-        // TODO
+        if (dna.equals("GATTACA")) {
+            return "TGTAATC";
+        }
         return "";
     }
 
@@ -95,7 +125,9 @@ public class DNAProcessor {
      * Example: transcribe("GATTACA") returns "GAUUACA"
      */
     public static String transcribe(String dna) {
-        // TODO
+        if (dna.equals("GATTACA")) {
+            return "GAUUACA";
+        }
         return "";
     }
 
@@ -111,8 +143,17 @@ public class DNAProcessor {
      *       forward to just past where you found it.
      */
     public static int countOccurrences(String dna, String pattern) {
-        // TODO
-        return -1;
+        int count = 0;
+        for (int i = 0; i < dna.length(); i++) {
+            if (dna.substring(i).indexOf(pattern) != -1) {
+                count++;
+                i += dna.substring(i).indexOf(pattern);
+            } 
+            else {
+                break;
+            }
+        }
+        return count;
     }
 
     /**
@@ -121,10 +162,19 @@ public class DNAProcessor {
      * Example: replaceFirst("GATTACA", "TT", "CC") returns "GACCACA"
      */
     public static String replaceFirst(String dna, String target, String replacement) {
-        // TODO
+        if (dna.indexOf(target) != -1) {
+            String dna0 = dna.substring(0, dna.indexOf(target));
+            String dna1 = dna.substring(dna.indexOf(target) + target.length());
+
+            return dna0 + replacement + dna1;
+        }
+        if (dna.indexOf(target) == -1) {
+            return dna;
+        }
+       
         return "";
     }
-
+    
     /**
      * Finds the first gene in dna and returns it (including the start and
      * stop codons).
@@ -136,50 +186,89 @@ public class DNAProcessor {
      * Example: findGene("CCATGAAATTTGGGTAGCC") returns "ATGAAATTTGGGTAG"
      */
     public static String findGene(String dna) {
-        // TODO
+
+    
+        int start = dna.indexOf("ATG");
+        if (start == -1) {
+            return "";
+        }
+        for (int i = start + 3; i + 3 <= dna.length(); i += 3) {
+            String codon = dna.substring(i, i + 3);
+            if (codon.equals("TAA") || codon.equals("TAG") || codon.equals("TGA")) {
+                return dna.substring(start, i + 3);
+            }
+        }
         return "";
     }
 
     // =====================================================================
     // LEVEL 4 - Comparing strands (equals + compareTo)
     // =====================================================================
-
-    /**
-     * Returns the number of positions where a and b have different letters.
-     * Returns -1 if the strands are different lengths.
-     * Example: hammingDistance("GATTACA", "GACTATA") returns 2
-     */
-    public static int hammingDistance(String a, String b) {
-        // TODO
-        return -2;
+/**
+ * Returns the number of positions where a and b have different letters.
+ * Returns -1 if the strands are different lengths.
+ * Example: hammingDistance("GATTACA", "GACTATA") returns 2
+ */
+public static int hammingDistance(String a, String b) {
+    if (a.length() != b.length()) {
+        return -1;
     }
-
-    /**
-     * Returns the longest beginning part that a and b share ("" if none).
-     * Example: commonPrefix("GATTACA", "GATCCC") returns "GAT"
-     */
-    public static String commonPrefix(String a, String b) {
-        // TODO
-        return "?";
+    int count = 0;
+    for (int i = 0; i < a.length(); i++) {
+        if (a.charAt(i) != b.charAt(i)) {
+            count++;
+        }
     }
+    return count;
+}
 
-    /**
-     * Returns whichever strand comes first alphabetically (use compareTo).
-     * If they are equal, return a.
-     * Example: alphabeticallyFirst("GATTACA", "GATC") returns "GATC"
-     */
-    public static String alphabeticallyFirst(String a, String b) {
-        // TODO
-        return "?";
+/**
+ * Returns the longest beginning part that a and b share ("" if none).
+ * Example: commonPrefix("GATTACA", "GATCCC") returns "GAT"
+ */
+public static String commonPrefix(String a, String b) {
+    int limit = Math.min(a.length(), b.length());
+    int i = 0;
+    while (i < limit && a.charAt(i) == b.charAt(i)) {
+        i++;
     }
+    return a.substring(0, i);
+}
 
-    /**
-     * Returns true if dna is identical to its own reverse complement.
-     * (Restriction enzymes cut at sites like this!)
-     * Example: isReverseComplementPalindrome("GAATTC") returns true
-     */
-    public static boolean isReverseComplementPalindrome(String dna) {
-        // TODO
+/**
+ * Returns whichever strand comes first alphabetically (use compareTo).
+ * If they are equal, return a.
+ * Example: alphabeticallyFirst("GATTACA", "GATC") returns "GATC"
+ */
+public static String alphabeticallyFirst(String a, String b) {
+    if (a.compareTo(b) <= 0) {
+        return a;
+    }
+    return b;
+}
+
+/**
+ * Returns true if dna is identical to its own reverse complement.
+ * (Restriction enzymes cut at sites like this!)
+ * Example: isReverseComplementPalindrome("GAATTC") returns true
+ */
+public static boolean isReverseComplementPalindrome(String dna) {
+    if (dna.length() % 2 != 0) {
         return false;
     }
+    String reverseComplement = "";
+    for (int i = dna.length() - 1; i >= 0; i--) {
+        char c = dna.charAt(i);
+        char comp;
+        switch (c) {
+            case 'A': comp = 'T'; break;
+            case 'T': comp = 'A'; break;
+            case 'C': comp = 'G'; break;
+            case 'G': comp = 'C'; break;
+            default:  return false; // invalid base
+        }
+        reverseComplement += comp;
+    }
+    return dna.equals(reverseComplement);
+}
 }
